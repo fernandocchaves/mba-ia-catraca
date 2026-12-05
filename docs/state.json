@@ -1,7 +1,7 @@
 {
   "project": "catraca",
   "updatedAt": "2026-12-05",
-  "currentWave": "W4",
+  "currentWave": "W5",
   "features": [
     {
       "id": "F01",
@@ -34,10 +34,10 @@
       "id": "F04",
       "name": "API de parceiros",
       "wave": "W4",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f04-partner-api",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/fernandocchaves/mba-ia-catraca/pull/4",
+      "latestEvaluation": "docs/features/F04-partner-api/evaluations/2026-12-05-eval-001.md"
     },
     {
       "id": "F05",
@@ -52,16 +52,16 @@
       "id": "F06",
       "name": "Cancelamento de evento",
       "wave": "W4",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f06-cancellation",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/fernandocchaves/mba-ia-catraca/pull/5",
+      "latestEvaluation": "docs/features/F06-cancellation/evaluations/2026-12-05-eval-001.md"
     },
     {
       "id": "F07",
       "name": "Painel do evento",
       "wave": "W5",
-      "status": "planned",
+      "status": "in_progress",
       "branch": "feat/f07-dashboard",
       "pr": null,
       "latestEvaluation": null
