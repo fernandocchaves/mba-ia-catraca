@@ -8,7 +8,7 @@ import type { FastifyInstance } from 'fastify';
 import { toIsoWithOffset } from '../../domain/dates.js';
 import { getSeatCountsForEvents } from '../../domain/seats.js';
 import { listOnSaleEvents } from '../events/index.js';
-import { purchaseTicket } from '../purchase/index.js';
+import { getTicketById, purchaseTicket } from '../purchase/index.js';
 import type { FeaturePlugin } from '../types.js';
 import { requirePartnerKey } from './auth.js';
 import { parsePurchaseBody } from './validation.js';
@@ -55,6 +55,19 @@ async function partnerRoutes(api: FastifyInstance): Promise<void> {
     }
     const { ticket } = result;
     return reply.code(202).send({ ticketId: ticket.id, code: ticket.code, status: ticket.status });
+  });
+
+  // Ingresso de qualquer canal (vitrine ou API); check-in é informação à parte (não é status).
+  api.get<{ Params: { ticketId: string } }>('/tickets/:ticketId', async (request, reply) => {
+    const ticket = await getTicketById(api.db, request.params.ticketId);
+    if (!ticket) return reply.code(404).send({ error: 'ticket_not_found' });
+    return {
+      ticketId: ticket.id,
+      code: ticket.code,
+      eventId: ticket.eventId,
+      status: ticket.status,
+      checkedIn: ticket.checkedInAt !== null,
+    };
   });
 
   // Erros do parser (JSON malformado, corpo JSON vazio, content-type não suportado, corpo grande
