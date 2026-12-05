@@ -1,7 +1,7 @@
 {
   "project": "catraca",
   "updatedAt": "2026-12-05",
-  "currentWave": "W2",
+  "currentWave": "W3",
   "features": [
     {
       "id": "F01",
@@ -16,16 +16,16 @@
       "id": "F02",
       "name": "Eventos do organizador",
       "wave": "W2",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f02-events",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/fernandocchaves/mba-ia-catraca/pull/2",
+      "latestEvaluation": "docs/features/F02-events/evaluations/2026-12-05-eval-001.md"
     },
     {
       "id": "F03",
       "name": "Vitrine, compra e gateway",
       "wave": "W3",
-      "status": "planned",
+      "status": "in_progress",
       "branch": "feat/f03-storefront",
       "pr": null,
       "latestEvaluation": null
