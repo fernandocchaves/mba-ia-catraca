@@ -36,11 +36,13 @@ Tabela do brief (por final do cartão):
 
 | Final | outcome | atraso base |
 |---|---|---|
-| 0001 | approved | 2–5 s |
-| 0002 | declined | 2–5 s |
+| 0001 | approved | 2–4 s |
+| 0002 | declined | 2–4 s |
 | 0003 | approved | 30–40 s |
 | 0004 | declined | 30–40 s |
-| outro | declined | 2–5 s |
+| outro | declined | 2–4 s |
+
+> **Revisão (descoberta na integração, F07, commit `6054cf9`).** O brief fixa "entre 2 e 5 segundos" para as respostas rápidas e o fluxo do avaliador exige o status novo visível "em até 5 segundos". Sorteando em 2–5 s, o laço do worker (250 ms) mais a leitura faziam ~5% das compras passarem de 5 s. O intervalo rápido passou a ser **2–4 s**, que continua dentro do intervalo do brief e deixa folga para o worker. Os lentos (0003/0004) seguem em 30–40 s.
 
 `decide(card, now)` sorteia o atraso uniforme no intervalo, multiplica por `GATEWAY_DELAY_SCALE` (padrão `1`; testes usam `0.01` ou `0`) e devolve `respondAt = now + atraso`. O cartão completo **não** é guardado (só `card_last4`). Não há chave nem chamada externa: o "gateway" é este módulo.
 

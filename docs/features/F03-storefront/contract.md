@@ -20,7 +20,7 @@
 | C-F03-08 | http | Esperar 6 s; `GET /me/tickets` e `GET /events/$E1` | ingresso `recusado`; evento volta a 1 vaga e mostra o formulário de compra |
 | C-F03-09 | http | Encher `$E1` (comprar com 0001 até 0 vagas); `GET /events/$E1`; `POST /events/$E1/purchase` com 0001 | GET mostra `Ingressos esgotados` sem formulário; POST → 409 com `Ingressos esgotados`; ocupadas no banco = lotação |
 | C-F03-10 | teste | Teste automatizado de rajada: 5 eventos novos de lotação 5 × 30 compras simultâneas | cada rodada: 5 ok / 25 sold_out; passa nos gates |
-| C-F03-11 | teste | Testes do gateway: tabela de finais e intervalos de atraso; worker aplica só a `pending` de evento não cancelado | existem e passam |
+| C-F03-11 | teste | Testes do gateway: tabela de finais e intervalos de atraso (rápidos 2–4 s, lentos 30–40 s, dentro dos intervalos do brief); worker aplica só a `pending` de evento não cancelado | existem e passam |
 | C-F03-12 | comando | `grep -rn "GATEWAY_DELAY_SCALE" src compose.yaml` e `docker compose exec app printenv GATEWAY_DELAY_SCALE` | default 1 no modo padrão; nenhuma chave de pagamento exigida |
 | C-F03-13 | sql | `SELECT code, count(*) FROM tickets GROUP BY code HAVING count(*) > 1`; `\d tickets` | nenhuma duplicata; restrição `UNIQUE` em `code`; todos com 8 caracteres |
 | C-F03-14 | http | Evento `Preço F03` (lotação 3, R$ 100,00) publicado; jarN compra com 0001; A edita preço para R$ 150,00 (F02); jarN compra de novo; `SELECT price_cents FROM tickets WHERE event_id=...` | 10000 e 15000; página do evento mostra R$ 150,00 |

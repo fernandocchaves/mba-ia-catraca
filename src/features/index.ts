@@ -9,6 +9,7 @@ import { gatewayWorker } from './purchase/index.js';
 import { storefrontFeature } from './storefront/index.js';
 import { partnerApiFeature } from './partner-api/index.js';
 import { cancellationFeature } from './cancellation/index.js';
+import { dashboardFeature } from './dashboard/index.js';
 import type { FeaturePlugin, Worker } from './types.js';
 
 export type { FeatureOptions, FeaturePlugin, Worker } from './types.js';
@@ -20,6 +21,7 @@ export const features: FeaturePlugin[] = [
   partnerApiFeature, // F04: /api/partner (API de parceiros: eventos, compra e consulta de ingresso)
   checkinFeature, // F05: POST /org/events/:id/checkin (check-in na página de gestão)
   cancellationFeature, // F06: POST /org/events/:id/cancel e seção de cancelamento na gestão
+  dashboardFeature, // F07: seção "Painel" (order 10) na página de gestão
 ];
 
 export const workers: Worker[] = [

@@ -2,7 +2,7 @@
 // decidida na compra (outcome + instante) e aplicada mais tarde pelo worker (worker.ts).
 //
 // Tabela do brief, pelo final do cartão:
-//   0001 aprovado 2–5 s · 0002 recusado 2–5 s · 0003 aprovado 30–40 s · 0004 recusado 30–40 s
+//   0001 aprovado 2–5 s · 0002 recusado 2–5 s (sorteio rápido em 2–4 s, ver FAST) · 0003 aprovado 30–40 s · 0004 recusado 30–40 s
 //   outro final: recusado 2–5 s
 // O atraso é multiplicado por GATEWAY_DELAY_SCALE (padrão 1; só testes usam valores menores).
 import { config } from '../../config.js';
@@ -11,7 +11,13 @@ import type { GatewayOutcome } from './tickets.js';
 export type GatewayRule = { outcome: GatewayOutcome; minMs: number; maxMs: number };
 export type GatewayDecision = { outcome: GatewayOutcome; respondAt: Date; delayMs: number };
 
-const FAST = { minMs: 2_000, maxMs: 5_000 };
+// Respostas rápidas: o brief diz "2 a 5 s" e o fluxo do avaliador exige o status VISÍVEL
+// (confirmado/recusado) "em até 5 segundos" da compra. Como o worker aplica a resposta em
+// laços de 250 ms e a leitura (recarga/consulta) também leva tempo, sortear até 5 s deixava
+// ~5% das compras visíveis só depois de 5 s. O sorteio fica em 2–4 s (dentro de 2–5 s),
+// com 1 s de folga para o worker e a leitura.
+export const FAST_RESPONSE_VISIBLE_WITHIN_MS = 5_000;
+const FAST = { minMs: 2_000, maxMs: 4_000 };
 const SLOW = { minMs: 30_000, maxMs: 40_000 };
 
 export const GATEWAY_RULES: Record<string, GatewayRule> = {
