@@ -1,0 +1,43 @@
+# Produto: Postgres + app. Subir com ./scripts/up.sh, derrubar com ./scripts/down.sh.
+# O banco não expõe porta no host; para inspecionar:
+#   docker compose exec -T db psql -U catraca -d catraca
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - catraca-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      PORT: "3000"
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-partner-dev-key}
+      GATEWAY_DELAY_SCALE: ${GATEWAY_DELAY_SCALE:-1}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-12}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  catraca-db:
