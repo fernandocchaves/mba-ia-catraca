@@ -2,15 +2,17 @@
 //   1. exporte um FeaturePlugin (ex.: `export const eventsFeature: FeaturePlugin = async (app) => {...}`);
 //   2. adicione-o em `features` (ordem de registro = ordem da lista);
 //   3. se tiver processo de fundo, adicione um Worker em `workers` (iniciado por server.ts).
-import { homeFeature } from './home.js';
+import { healthzFeature } from './home.js';
 import { eventsFeature } from './events/index.js';
 import { gatewayWorker } from './purchase/index.js';
+import { storefrontFeature } from './storefront/index.js';
 import type { FeaturePlugin, Worker } from './types.js';
 
 export type { FeatureOptions, FeaturePlugin, Worker } from './types.js';
 
 export const features: FeaturePlugin[] = [
-  homeFeature, // GET / (placeholder até F03) e GET /healthz
+  healthzFeature, // GET /healthz
+  storefrontFeature, // F03: GET / (vitrine), /events/:id (detalhe e compra), /me/tickets
   eventsFeature, // F02: /org/events (lista, criação, gestão, edição, publicação)
 ];
 
