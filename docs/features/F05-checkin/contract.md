@@ -3,7 +3,7 @@
 ## Pré-requisitos de ambiente
 
 - Os de F01–F03: produto no ar (`WEB_PORT=$P ./scripts/up.sh`, gateway padrão), jars `jarA`, `jarB`, `jarP`, participante novo `jarN`, `FUT`.
-- Helper: `checkin() { curl -s -L -b "$1" -c "$1" -X POST "$WEB/org/events/$2/checkin" --data-urlencode "code=$3" | grep -o 'class="flash"[^<]*<\?[^<]*' ; }` — ou extrair o texto do flash do HTML seguido o redirect.
+- Helper: `checkin() { curl -s -L -b "$1" -c "$1" "$WEB/org/events/$2/checkin" --data-urlencode "code=$3" | grep -o 'class="flash"[^<]*<\?[^<]*' ; }` — ou extrair o texto do flash do HTML seguido o redirect.
 - Os códigos de ingresso aparecem em `/me/tickets` (vitrine) ou podem ser lidos via `docker compose exec -T db psql -U catraca -d catraca -c "SELECT code, status FROM tickets WHERE event_id='...'"`.
 - Evento cancelado: F06 não existe neste commit; o item usa `UPDATE events SET status='cancelled' ...` via psql.
 
