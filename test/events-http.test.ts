@@ -174,9 +174,11 @@ describe('isolamento entre organizadores (F02-AC06, R13)', () => {
       expect(res.body).toContain('Evento não encontrado');
       expect(res.body).not.toContain('Jazz F02');
       expect(res.body).not.toContain('Porão');
-      expect(res.body).not.toContain('37');
       expect(res.body).not.toContain('123,45');
       expect(res.body).not.toContain(ev.id);
+      // o conteúdo principal não traz nenhum número do evento (lotação 37, vagas, preço)
+      const mainText = res.body.slice(res.body.indexOf('<main>')).replace(/<[^>]*>/g, '');
+      expect(mainText).not.toMatch(/\d/);
     }
     const { rows } = await f.testDb().query('SELECT name, status, capacity FROM events WHERE id = $1', [ev.id]);
     expect(rows[0]).toEqual({ name: 'Jazz F02', status: 'draft', capacity: 37 });
