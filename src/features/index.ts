@@ -3,6 +3,7 @@
 //   2. adicione-o em `features` (ordem de registro = ordem da lista);
 //   3. se tiver processo de fundo, adicione um Worker em `workers` (iniciado por server.ts).
 import { healthzFeature } from './home.js';
+import { checkinFeature } from './checkin/index.js';
 import { eventsFeature } from './events/index.js';
 import { gatewayWorker } from './purchase/index.js';
 import { storefrontFeature } from './storefront/index.js';
@@ -15,6 +16,7 @@ export const features: FeaturePlugin[] = [
   healthzFeature, // GET /healthz
   storefrontFeature, // F03: GET / (vitrine), /events/:id (detalhe e compra), /me/tickets
   eventsFeature, // F02: /org/events (lista, criação, gestão, edição, publicação)
+  checkinFeature, // F05: POST /org/events/:id/checkin (check-in na página de gestão)
   cancellationFeature, // F06: POST /org/events/:id/cancel e seção de cancelamento na gestão
 ];
 

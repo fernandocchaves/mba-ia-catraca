@@ -43,10 +43,10 @@
       "id": "F05",
       "name": "Check-in",
       "wave": "W4",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f05-checkin",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/fernandocchaves/mba-ia-catraca/pull/6",
+      "latestEvaluation": "docs/features/F05-checkin/evaluations/2026-12-05-eval-001.md"
     },
     {
       "id": "F06",
