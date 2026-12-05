@@ -2,6 +2,8 @@
 
 PRD: [`F03`](../../prd.md#f03--vitrine-compra-e-gateway). Herda as convenções de [`F01/spec.md`](../F01-foundation/spec.md); consome o repositório de eventos de [`F02`](../F02-events/spec.md).
 
+> Interfaces reais entregues por F01/F02 (use-as): eventos em `src/features/events/index.js` (`listOnSaleEvents(q)`, `getOnSaleEvent(q, id)`, `EventRow`; `updateEvent(db, organizerId, eventId, input)` já trava a linha do evento com `FOR UPDATE`, o mesmo lock que a compra usa); vagas em `src/domain/seats.ts` (`getSeatCounts`, `getSeatCountsForEvents`); páginas com `renderPage(request, reply, { title, body, status })` e `html```/`SafeHtml`; guardas em `src/auth/guards.ts`; transação com `withTransaction(db, fn)`; fábricas em `test/helpers.ts`. Workers entram na lista `workers` de `src/features/index.ts` (tipo `Worker` em `src/features/types.ts`).
+
 ## 1. Serviço de compra — `P-F03-1` (`src/features/purchase/service.ts`)
 
 ```ts
