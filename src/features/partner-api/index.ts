@@ -8,10 +8,14 @@ import type { FastifyInstance } from 'fastify';
 import { toIsoWithOffset } from '../../domain/dates.js';
 import { getSeatCountsForEvents } from '../../domain/seats.js';
 import { listOnSaleEvents } from '../events/index.js';
+import { purchaseTicket } from '../purchase/index.js';
 import type { FeaturePlugin } from '../types.js';
 import { requirePartnerKey } from './auth.js';
+import { parsePurchaseBody } from './validation.js';
 
 export const PARTNER_API_PREFIX = '/api/partner';
+
+const INVALID_REQUEST = { error: 'invalid_request' } as const;
 
 /** Item da listagem: exatamente estes campos (contrato fixo). */
 export type PartnerEvent = { id: string; name: string; startsAt: string; priceCents: number; availableSeats: number };
@@ -30,6 +34,36 @@ async function partnerRoutes(api: FastifyInstance): Promise<void> {
       priceCents: e.priceCents,
       availableSeats: seats.get(e.id)?.available ?? 0,
     }));
+  });
+
+  // Ordem (depois da chave): 422 invalid_request → 404 event_not_available → 409 sold_out.
+  // Vagas, lock e preço são de purchaseTicket (F03): nenhuma lógica própria de lotação aqui.
+  api.post<{ Params: { eventId: string } }>('/events/:eventId/purchases', async (request, reply) => {
+    const body = parsePurchaseBody(request.body);
+    if (!body) return reply.code(422).send(INVALID_REQUEST);
+
+    const result = await purchaseTicket(api.db, {
+      eventId: request.params.eventId,
+      buyer: { userId: null, email: body.buyerEmail },
+      cardNumber: body.cardNumber,
+      channel: 'partner',
+    });
+    if (!result.ok) {
+      if (result.error === 'event_not_available') return reply.code(404).send({ error: 'event_not_available' });
+      if (result.error === 'sold_out') return reply.code(409).send({ error: 'sold_out' });
+      return reply.code(422).send(INVALID_REQUEST); // invalid_card: já barrado pela validação
+    }
+    const { ticket } = result;
+    return reply.code(202).send({ ticketId: ticket.id, code: ticket.code, status: ticket.status });
+  });
+
+  // Erros do parser (JSON malformado, corpo JSON vazio, content-type não suportado, corpo grande
+  // demais) viram 422 invalid_request; o resto é 500 em JSON. Só vale para este plugin.
+  api.setErrorHandler((err: { statusCode?: number }, request, reply) => {
+    const status = err.statusCode ?? 500;
+    if (status >= 400 && status < 500) return reply.code(422).send(INVALID_REQUEST);
+    request.log.error(err);
+    return reply.code(500).send({ error: 'internal_error' });
   });
 
   // Rota desconhecida sob o prefixo: JSON (depois da chave), não a página HTML do site.
