@@ -10,7 +10,10 @@ export type Db = pg.Pool;
 export type Queryable = { query: pg.Pool['query'] };
 
 export function createPool(connectionString: string, max = 20): Db {
-  return new pg.Pool({ connectionString, max });
+  const pool = new pg.Pool({ connectionString, max });
+  // Erro em client ocioso (ex.: banco reiniciou) não pode derrubar o processo.
+  pool.on('error', (err) => console.warn(`pg pool: ${err.message}`));
+  return pool;
 }
 
 /**
