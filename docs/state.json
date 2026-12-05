@@ -1,7 +1,7 @@
 {
   "project": "catraca",
   "updatedAt": "2026-12-05",
-  "currentWave": "W3",
+  "currentWave": "W4",
   "features": [
     {
       "id": "F01",
@@ -25,16 +25,16 @@
       "id": "F03",
       "name": "Vitrine, compra e gateway",
       "wave": "W3",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f03-storefront",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/fernandocchaves/mba-ia-catraca/pull/3",
+      "latestEvaluation": "docs/features/F03-storefront/evaluations/2026-12-05-eval-001.md"
     },
     {
       "id": "F04",
       "name": "API de parceiros",
       "wave": "W4",
-      "status": "planned",
+      "status": "in_progress",
       "branch": "feat/f04-partner-api",
       "pr": null,
       "latestEvaluation": null
@@ -43,7 +43,7 @@
       "id": "F05",
       "name": "Check-in",
       "wave": "W4",
-      "status": "planned",
+      "status": "in_progress",
       "branch": "feat/f05-checkin",
       "pr": null,
       "latestEvaluation": null
@@ -52,7 +52,7 @@
       "id": "F06",
       "name": "Cancelamento de evento",
       "wave": "W4",
-      "status": "planned",
+      "status": "in_progress",
       "branch": "feat/f06-cancellation",
       "pr": null,
       "latestEvaluation": null
