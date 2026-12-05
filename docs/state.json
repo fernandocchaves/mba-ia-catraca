@@ -1,7 +1,7 @@
 {
   "project": "catraca",
   "updatedAt": "2026-12-05",
-  "currentWave": "W5",
+  "currentWave": "done",
   "features": [
     {
       "id": "F01",
@@ -28,7 +28,7 @@
       "status": "done",
       "branch": "feat/f03-storefront",
       "pr": "https://github.com/fernandocchaves/mba-ia-catraca/pull/3",
-      "latestEvaluation": "docs/features/F03-storefront/evaluations/2026-12-05-eval-001.md"
+      "latestEvaluation": "docs/features/F03-storefront/evaluations/2026-12-05-eval-002.md"
     },
     {
       "id": "F04",
@@ -61,10 +61,10 @@
       "id": "F07",
       "name": "Painel do evento",
       "wave": "W5",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f07-dashboard",
-      "pr": null,
-      "latestEvaluation": null
+      "pr": "https://github.com/fernandocchaves/mba-ia-catraca/pull/7",
+      "latestEvaluation": "docs/features/F07-dashboard/evaluations/2026-12-05-eval-001.md"
     }
   ],
   "statusLegend": {
