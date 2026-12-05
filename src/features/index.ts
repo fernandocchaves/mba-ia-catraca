@@ -7,6 +7,7 @@ import { checkinFeature } from './checkin/index.js';
 import { eventsFeature } from './events/index.js';
 import { gatewayWorker } from './purchase/index.js';
 import { storefrontFeature } from './storefront/index.js';
+import { cancellationFeature } from './cancellation/index.js';
 import type { FeaturePlugin, Worker } from './types.js';
 
 export type { FeatureOptions, FeaturePlugin, Worker } from './types.js';
@@ -16,6 +17,7 @@ export const features: FeaturePlugin[] = [
   storefrontFeature, // F03: GET / (vitrine), /events/:id (detalhe e compra), /me/tickets
   eventsFeature, // F02: /org/events (lista, criação, gestão, edição, publicação)
   checkinFeature, // F05: POST /org/events/:id/checkin (check-in na página de gestão)
+  cancellationFeature, // F06: POST /org/events/:id/cancel e seção de cancelamento na gestão
 ];
 
 export const workers: Worker[] = [
