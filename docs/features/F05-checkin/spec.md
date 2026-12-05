@@ -2,6 +2,13 @@
 
 PRD: [`F05`](../../prd.md#f05--check-in). Herda F01; consome a página de gestão e a guarda de F02 e o repositório de ingressos de F03.
 
+
+> **Interfaces reais entregues por F01–F03 (use-as, não reimplemente).**
+> - Compra/ingressos: `import { purchaseTicket, getTicketById, findTicketByCode, listTicketsByUser, processDueResponses, type TicketRow } from '../purchase/index.js'`. `purchaseTicket(db, { eventId, buyer: { userId, email }, cardNumber, channel }, now?)` → `{ ok: true, ticket } | { ok: false, error: 'invalid_card' | 'event_not_available' | 'sold_out' }`; abre a própria transação com `FOR UPDATE` no evento e não valida e-mail. `findTicketByCode` normaliza (trim + maiúsculas) e **não** filtra por evento. `TicketRow.checkedInAt: Date | null`. `processDueResponses(db, now?)` aplica respostas do gateway (só `pending` de evento não cancelado).
+> - Eventos: `import { listOnSaleEvents, getOnSaleEvent, registerManagementSection, loadOwnedEvent, type EventRow } from '../events/index.js'`; seções devolvem `SafeHtml` (`html```); `request.ownedEvent` depois de `requireOrganizer` + `loadOwnedEvent`.
+> - Comuns: `getSeatCounts`/`getSeatCountsForEvents` (`src/domain/seats.ts`), `toIsoWithOffset`/`formatCents` (`src/domain/`), `withTransaction(db, fn)` (`src/db/pool.ts`), `setFlash` (`src/web/flash.ts`), `renderPage` (`src/web/layout.ts`), fábricas em `test/helpers.ts` (`createUser`, `createEvent`, `createTicket`, `setEventStatus`, `login`, `formBody`).
+> - **Wave paralela:** F04, F05 e F06 são implementadas ao mesmo tempo em branches separadas. Cada uma só adiciona o próprio diretório em `src/features/<nome>/`, os próprios testes e **uma linha** de registro em `src/features/index.ts`. Não refatore arquivos compartilhados.
+
 ## 1. Módulo
 
 `src/features/checkin/`: `service.ts` (`checkIn`), `routes.ts` (POST), `section.ts` (seção da página de gestão, `order: 20`, título "Check-in").
