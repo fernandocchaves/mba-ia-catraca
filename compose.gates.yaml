@@ -1,0 +1,22 @@
+# Usado só por ./scripts/gates.sh, junto com compose.yaml, num projeto Compose próprio.
+# Roda `npm run check` (tsc + vitest) contra um Postgres descartável; nada abre porta no host.
+services:
+  db:
+    # Banco de teste em memória: nada persiste entre execuções dos gates.
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  gates:
+    build:
+      context: .
+      target: dev
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      GATEWAY_DELAY_SCALE: "0"
+      PARTNER_API_KEY: catraca-partner-dev-key
+      CI: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["npm", "run", "check"]
