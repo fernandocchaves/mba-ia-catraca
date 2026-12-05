@@ -1,0 +1,21 @@
+{
+  "project": "catraca",
+  "updatedAt": "2026-12-05",
+  "currentWave": "W1",
+  "features": [
+    { "id": "F01", "name": "Fundação: harness, dados e contas", "wave": "W1", "status": "planned", "branch": "feat/f01-foundation", "pr": null, "latestEvaluation": null },
+    { "id": "F02", "name": "Eventos do organizador", "wave": "W2", "status": "planned", "branch": "feat/f02-events", "pr": null, "latestEvaluation": null },
+    { "id": "F03", "name": "Vitrine, compra e gateway", "wave": "W3", "status": "planned", "branch": "feat/f03-storefront", "pr": null, "latestEvaluation": null },
+    { "id": "F04", "name": "API de parceiros", "wave": "W4", "status": "planned", "branch": "feat/f04-partner-api", "pr": null, "latestEvaluation": null },
+    { "id": "F05", "name": "Check-in", "wave": "W4", "status": "planned", "branch": "feat/f05-checkin", "pr": null, "latestEvaluation": null },
+    { "id": "F06", "name": "Cancelamento de evento", "wave": "W4", "status": "planned", "branch": "feat/f06-cancellation", "pr": null, "latestEvaluation": null },
+    { "id": "F07", "name": "Painel do evento", "wave": "W5", "status": "planned", "branch": "feat/f07-dashboard", "pr": null, "latestEvaluation": null }
+  ],
+  "statusLegend": {
+    "planned": "spec, plano e contrato prontos; implementação não começou",
+    "in_progress": "implementador trabalhando na branch",
+    "in_review": "PR aberto, aguardando avaliação independente",
+    "changes_requested": "relatório mais recente reprovou itens; correção em andamento",
+    "done": "relatório mais recente aprova todos os itens e o PR está mergeado na main"
+  }
+}
