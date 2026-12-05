@@ -303,8 +303,8 @@ async function main() {
     `conta criada e logada (${pEmail})`, `${signup.status} ${flashOf(signup.body)}`);
   const evPage = await P.get(`/events/${E1}`);
   check(evPage.status === 200 && evPage.body.includes('id="purchase-form"'), 'página de E1 oferece a compra');
+  const t5time = Date.now(); // relógio começa ANTES do clique em comprar
   const buy5 = await P.post(`/events/${E1}/purchase`, { cardNumber: CARD.approveFast });
-  const t5time = Date.now();
   const mine = myTickets(buy5.body).filter((t) => t.eventName === names.e1);
   check(buy5.status === 200 && buy5.path === '/me/tickets' && mine.length === 1 && mine[0].status === 'pendente',
     'em "Meus ingressos" o ingresso aparece pendente', { status: buy5.status, path: buy5.path, mine });
@@ -319,6 +319,7 @@ async function main() {
 
   // ------------------------------------------------------------ passo 6
   step(6, 'Compra de E1 pela API com 4000000000000004 → 202 pending; availableSeats 0');
+  const t6start = Date.now();
   const b6 = await buy(E1, CARD.declineSlow);
   const t6time = Date.now();
   const T2 = b6.data?.ticketId;
@@ -337,7 +338,7 @@ async function main() {
     'vitrine exibe "Ingressos esgotados" para o participante do passo 5 (sem formulário de compra)');
   const p7b = await P.post(`/events/${E1}/purchase`, { cardNumber: CARD.approveFast });
   check(p7b.status === 409 && p7b.body.includes('Ingressos esgotados'), 'tentativa de compra na vitrine responde "Ingressos esgotados"', p7b.status);
-  check(Date.now() - t6time < 30_000, `verificações feitas antes de 30 s do passo 6 (${((Date.now() - t6time) / 1000).toFixed(1)} s)`);
+  check(Date.now() - t6start < 30_000, `verificações feitas antes de 30 s do passo 6 (${((Date.now() - t6start) / 1000).toFixed(1)} s)`);
 
   // ------------------------------------------------------------ passo 8
   step(8, 'Passados 45 s do passo 6: T2 declined, availableSeats 1; T3 (0001) confirmed em até 5 s');
@@ -346,8 +347,8 @@ async function main() {
   check(g8.status === 200 && g8.data?.status === 'declined', '$T2 está declined', g8);
   const l8 = await findListed(E1);
   check(l8?.availableSeats === 1, 'E1 volta a ter availableSeats 1', l8);
-  const b8 = await buy(E1, CARD.approveFast);
   const t8time = Date.now();
+  const b8 = await buy(E1, CARD.approveFast);
   const T3 = b8.data?.ticketId;
   check(b8.status === 202 && b8.data?.status === 'pending', `T3 comprado (202 pending, ${T3})`, b8);
   const w8 = await waitTicketStatus(T3, 'confirmed', t8time + 5000);
@@ -367,8 +368,8 @@ async function main() {
     'preço R$ 150,00 e lotação 3 aceitos', { status: r9b.status, flash: flashOf(r9b.body), cap: fieldOf(r9b.body, 'capacity'), price: fieldOf(r9b.body, 'price') });
   const l9 = await findListed(E1);
   check(l9?.priceCents === 15000 && l9?.availableSeats === 1, 'API mostra priceCents 15000 e availableSeats 1', l9);
-  const b9 = await buy(E1, CARD.approveFast);
   const t9time = Date.now();
+  const b9 = await buy(E1, CARD.approveFast);
   const T4 = b9.data?.ticketId;
   check(b9.status === 202 && b9.data?.status === 'pending', `T4 comprado (202 pending, ${T4})`, b9);
   const w9 = await waitTicketStatus(T4, 'confirmed', t9time + 6000);
@@ -426,8 +427,9 @@ async function main() {
   check(E3 && (await publish(A, E3)).status === 200, `E3 criado e publicado ($E3=${E3})`);
   const mgmt3 = await A.get(`/org/events/${E3}`);
   check(mgmt3.status === 200 && mgmt3.body.includes('id="cancel-form"'), 'página de gestão de E3 aberta (com o botão de cancelar)');
+  const t12start = Date.now(); // para "antes de 30 s" (conta a partir do envio)
   const b12a = await buy(E3, CARD.approveSlow);
-  const t12time = Date.now();
+  const t12time = Date.now(); // para "passados 45 s" (conta a partir da resposta)
   const T5 = b12a.data?.ticketId;
   const b12b = await buy(E3, CARD.approveFast);
   const T6 = b12b.data?.ticketId;
@@ -440,7 +442,7 @@ async function main() {
   check(t5Before.data?.status === 'pending', 'T5 ainda pending antes do cancelamento', t5Before.data);
   const cancel = await A.post(`/org/events/${E3}/cancel`);
   const cancelTime = Date.now();
-  check(cancelTime - t12time < 30_000, `cancelado antes de 30 s da compra de T5 (${((cancelTime - t12time) / 1000).toFixed(1)} s)`);
+  check(cancelTime - t12start < 30_000, `cancelado antes de 30 s da compra de T5 (${((cancelTime - t12start) / 1000).toFixed(1)} s)`);
   check(cancel.status === 200 && fieldOf(cancel.body, 'status') === 'cancelado', 'E3 cancelado', { status: cancel.status, flash: flashOf(cancel.body) });
 
   // ------------------------------------------------------------ passo 13
@@ -490,10 +492,10 @@ async function main() {
     const ev = await createEvent(A, { name: names[key], capacity: 5, price: '10,00' });
     check(ev.id && (await publish(A, ev.id)).status === 200, `${label} criado e publicado (${ev.id})`);
     // Todas as 30 requisições são disparadas antes de qualquer resposta (como xargs -P 30).
+    const burstTime = Date.now();
     const burst = await Promise.all(
       Array.from({ length: 30 }, (_, i) => buy(ev.id, CARD.approveFast, `rajada.${RUN}.${key}.${i}@example.com`)),
     );
-    const burstTime = Date.now();
     const n202 = burst.filter((r) => r.status === 202 && r.data?.status === 'pending').length;
     const n409 = burst.filter((r) => r.status === 409 && r.data?.error === 'sold_out').length;
     check(n202 === 5 && n409 === 25, `${label}: exatamente 5 respostas 202 e 25 409 (obtido ${n202}/${n409})`,
