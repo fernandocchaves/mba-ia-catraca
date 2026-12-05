@@ -115,9 +115,12 @@ describe('painel integrado: vitrine, API, edição, check-in e cancelamento (C-F
   it('C-F07-08: cancelamento (F06) → 0,0,0,0,R$ 0,00 e Estornados 1; gateway atrasado não muda', async () => {
     const a = await session('organizer');
     const ev = await f.createEvent({ organizerId: a.user.id, capacity: 5, priceCents: 5_000, name: 'Cancel F07' });
-    expect((await apiBuy(ev.id, '4000000000000003')).statusCode).toBe(202);
+    // Gates rodam com GATEWAY_DELAY_SCALE=0: o pendente lento (0003, aprova em 30–40 s) é
+    // criado pela fábrica com a resposta adiada; o 0001 passa pela API de verdade.
+    await f.createTicket({ eventId: ev.id, status: 'pending', channel: 'partner', gatewayOutcome: 'approved',
+      gatewayRespondAt: new Date(Date.now() + 35_000) });
     expect((await apiBuy(ev.id, '4000000000000001')).statusCode).toBe(202);
-    await processDueResponses(db(), new Date(Date.now() + 10_000)); // só o 0001 responde
+    await processDueResponses(db(), new Date(Date.now() + 5_000)); // só o 0001 responde
     expect(await panel(a.cookie, ev.id)).toMatchObject({ confirmed: '1', pending: '1', revenue: 'R$ 50,00' });
     expect((await post(`/org/events/${ev.id}/cancel`, a.cookie)).statusCode).toBe(302);
     const expected = { confirmed: '0', pending: '0', checkIns: '0', availableSeats: '0', revenue: 'R$ 0,00', refunded: '1' };
