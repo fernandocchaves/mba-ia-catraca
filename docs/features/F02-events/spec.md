@@ -61,9 +61,11 @@ O lock na linha do evento é o mesmo que a compra (F03) usa, então edição de 
 export type ManagementContext = { event: EventRow; user: SessionUser; request: FastifyRequest };
 export function registerManagementSection(section: {
   id: string; order: number; title: string;
-  render: (ctx: ManagementContext) => Promise<string> | string; // HTML já escapado (html``)
+  render: (ctx: ManagementContext) => Promise<SafeHtml> | SafeHtml; // SafeHtml de src/web/html.ts (F01): use html``
 }): void;
 ```
+
+> Ajuste pós-F01: a casca web entregue por F01 trabalha com `SafeHtml` (`html```, `raw()`, `layout()`, `renderPage()`), então as seções devolvem `SafeHtml`, não `string`. Use `renderPage(request, reply, { title, body, status })` para responder páginas e `test/helpers.ts` (`createUser`, `createEvent`, `createTicket`, `setEventStatus`, `login`, `formBody`) nos testes.
 
 A página renderiza: cabeçalho (nome, data, local, lotação, preço vigente, status com rótulo `rascunho`/`publicado`/`cancelado`), flash, formulário de edição (oculto e substituído por "Evento cancelado — não pode ser editado" quando cancelado), botão Publicar (só rascunho), depois as seções em ordem crescente de `order`. Ordens reservadas: painel (F07) = 10, check-in (F05) = 20, cancelamento (F06) = 90.
 
